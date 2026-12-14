@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Üstü Çizili Çizgi Temizleyici</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <path d="M9 17h6"/>
+        </svg>
+      </div>
+      <div>
+        <h1>PDF Çizgi Temizleyici</h1>
+        <p class="subtitle">Üstü çizili satırlardaki çizgileri kurulumsuz temizleyin</p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <span class="privacy-badge" title="PDF dosyalarınız yalnızca kendi tarayıcınızda işlenir, sunucuya gönderilmez.">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        %100 Tarayıcı İçi · Sunucuya Yüklenmez
+      </span>
+      <button id="btnNewFile" class="btn btn-secondary hidden" type="button">Yeni PDF Yükle</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Upload Screen -->
+    <section id="uploadScreen" class="upload-screen">
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="PDF dosyası yükle">
+        <input id="fileInput" type="file" accept="application/pdf,.pdf" class="sr-only" />
+        <div class="drop-icon">
+          <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <h2>PDF Dosyanızı Buraya Sürükleyip Bırakın</h2>
+        <p class="drop-hint">veya bilgisayarınızdan seçmek için tıklayın</p>
+        <button id="btnPickFile" class="btn btn-primary" type="button">PDF Seç</button>
+
+        <div class="feature-pills">
+          <div class="pill">
+            <strong>Vektörel PDF'ler</strong>
+            <span>TRACES, NVWA, Word çıktılarında %100 kayıpsız silme</span>
+          </div>
+          <div class="pill">
+            <strong>Taranmış / Görsel PDF'ler</strong>
+            <span>Filigran ve tablo kenarlıklarını koruyan akıllı temizleme</span>
+          </div>
+          <div class="pill">
+            <strong>Tam Gizlilik</strong>
+            <span>Kurulum yok, internet sunucusuna dosya gitmez</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Screen -->
+    <section id="workspaceScreen" class="workspace hidden">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="file-meta">
+            <span id="fileNameLabel" class="file-name" title="">dosya.pdf</span>
+            <span id="fileSummaryLabel" class="file-summary">Analiz ediliyor...</span>
+          </div>
+          <div class="selection-actions">
+            <button id="btnSelectDetected" class="btn-link" type="button">Tespit Edilenler</button>
+            <button id="btnSelectAll" class="btn-link" type="button">Tümü</button>
+            <button id="btnSelectNone" class="btn-link" type="button">Hiçbiri</button>
+          </div>
+        </div>
+        <div id="pageList" class="page-list"></div>
+      </aside>
+
+      <section class="viewer-panel">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <div class="segmented" role="tablist" aria-label="Görünüm Modu">
+              <button class="seg-btn active" data-view="highlight" type="button">Tespit Vurgusu</button>
+              <button class="seg-btn" data-view="before" type="button">Öncesi</button>
+              <button class="seg-btn" data-view="after" type="button">Sonrası</button>
+            </div>
+          </div>
+
+          <div id="vectorOptionsGroup" class="toolbar-group hidden">
+            <label class="inline-label" for="vectorModeSelect">Mod:</label>
+            <select id="vectorModeSelect" class="select-input">
+              <option value="smart" selected>Akıllı Mod (Metin Üstü)</option>
+              <option value="aggressive">Geniş Mod (Tüm İnce Yatay)</option>
+            </select>
+          </div>
+
+          <div id="rasterOptionsGroup" class="toolbar-group hidden">
+            <label class="inline-label" for="rasterSensSelect">Hassasiyet:</label>
+            <select id="rasterSensSelect" class="select-input">
+              <option value="1">Düşük</option>
+              <option value="2" selected>Dengeli</option>
+              <option value="3">Yüksek</option>
+            </select>
+            <button id="btnDrawBox" class="btn btn-outline btn-sm" type="button" title="Yalnızca seçtiğiniz kutu içindeki çizgileri temizler">
+              Alan Seç (Kutu Çiz)
+            </button>
+            <button id="btnClearBoxes" class="btn btn-ghost btn-sm hidden" type="button">Alanları Sıfırla</button>
+          </div>
+
+          <div class="toolbar-group zoom-group">
+            <button id="btnZoomOut" class="btn btn-ghost btn-icon" type="button" title="Uzaklaştır">−</button>
+            <span id="zoomLabel" class="zoom-label">Sığdır</span>
+            <button id="btnZoomIn" class="btn btn-ghost btn-icon" type="button" title="Yakınlaştır">+</button>
+            <button id="btnZoomFit" class="btn btn-ghost btn-sm" type="button">Sığdır</button>
+          </div>
+
+          <div class="toolbar-group cta-group">
+            <button id="btnCleanDownload" class="btn btn-primary" type="button">
+              Temizle ve PDF İndir
+            </button>
+          </div>
+        </div>
+
+        <div id="rasterHintBar" class="hint-bar hidden">
+          Görsel sayfa tespit edildi. Otomatik tespit dışındaki kısa satırlar için <strong>Alan Seç (Kutu Çiz)</strong> ile kutu çizebilirsiniz.
+        </div>
+
+        <div id="canvasViewport" class="canvas-viewport">
+          <div id="canvasStage" class="canvas-stage">
+            <canvas id="previewCanvas"></canvas>
+            <canvas id="overlayCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <p id="loadingText">PDF analiz ediliyor...</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./vendor/pako.min.js"></script>
+  <script src="./vendor/pdf-lib.min.js"></script>
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="./js/vector-cleaner.js"></script>
+  <script src="./js/raster-cleaner.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
